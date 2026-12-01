@@ -1,0 +1,986 @@
+{
+  "name": "SmartDesk - Central Inteligente de Solicitações",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "SmartDesk - Nova Solicitação",
+        "formDescription": "Preencha os dados abaixo para registrar sua solicitação. Nossa equipe analisará e encaminhará seu atendimento.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nome Completo",
+              "fieldName": "nome",
+              "placeholder": "Insira seu nome completo",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "E-mail",
+              "fieldType": "email",
+              "fieldName": "email",
+              "placeholder": "Insira seu e-mail",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Assunto",
+              "fieldName": "assunto",
+              "placeholder": "Insira o assunto de maneira direta",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Descrição do problema",
+              "fieldType": "textarea",
+              "fieldName": "descricao",
+              "placeholder": "Explique o problema detalhadamente",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c43ad46b-8a97-413b-ba2e-26e165977c24",
+      "name": "On form submission",
+      "webhookId": "bc264f15-67b6-4169-9777-213b7289950d"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e9c085aa-89f4-4596-ba19-8e2ae29ca759",
+              "name": "id_solicitacao",
+              "value": "=SD-{{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "6d997bb8-7ab4-4a02-8743-4f0906f1be33",
+              "name": "=nome",
+              "value": "={{ $json.nome }}",
+              "type": "string"
+            },
+            {
+              "id": "de02f904-4966-43c9-956e-31a9bef0b0f7",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "7d7061d1-575a-4551-aaa6-6dde3aff389d",
+              "name": "assunto",
+              "value": "={{ $json.assunto }}",
+              "type": "string"
+            },
+            {
+              "id": "a0f71aa8-4536-4d99-931c-5705a37fed5c",
+              "name": "descricao",
+              "value": "={{ $json.descricao }}",
+              "type": "string"
+            },
+            {
+              "id": "d0bfc916-abf6-4a6d-b146-09f6992ec7c6",
+              "name": "data_recebimento",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "ef222bde-da79-4117-9f2e-e08eda4cf8c5",
+              "name": "status",
+              "value": "Recebida",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3c93a478-e693-4767-b9b9-26184f6e9805",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/interactions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"gemini-3.5-flash-lite\",\n  \"store\": false,\n  \"system_instruction\": \"Você é um assistente especializado em triagem de solicitações de atendimento ao cliente. Analise as informações recebidas e classifique a solicitação. Retorne exclusivamente um JSON válido, sem markdown ou explicações externas. As categorias permitidas são Financeiro, Técnico, Comercial e Outros. As prioridades permitidas são Baixa, Média e Alta. As equipes responsáveis permitidas são Financeiro, Suporte Técnico, Comercial e Atendimento Geral. Não invente informações que não estejam presentes na mensagem.\",\n  \"input\": \"Analise esta solicitação:\\nNome: {{ $json.nome }}\\nAssunto: {{ $json.assunto }}\\nDescrição: {{ $json.descricao }}\\n\\nRetorne um JSON com os campos categoria, prioridade, equipe_responsavel, resumo e justificativa.\",\n  \"response_format\": {\n    \"type\": \"text\",\n    \"mime_type\": \"application/json\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "b5c2333a-87ec-4609-bee7-a35e1d4cb974",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "irdECpRlHRPkJciq",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.categoria }}",
+                    "rightValue": "Financeiro",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "02d0397f-e08d-4074-8228-dad9ac63fd95"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "a4f39cac-64dc-451d-adac-7ecf13224a3a",
+                    "leftValue": "={{ $json.categoria }}",
+                    "rightValue": "Técnico",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "e34b0a1e-6b29-42ff-a794-b485ca5ebf65",
+                    "leftValue": "={{ $json.categoria }}",
+                    "rightValue": "Comercial",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "78861ada-0f68-4ff2-a202-bb6e8b978637",
+                    "leftValue": "={{ $json.categoria }}",
+                    "rightValue": "Outros",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        864,
+        -16
+      ],
+      "id": "34b04bd8-4608-4e73-a63c-d3f00f849410",
+      "name": "Direcionar por Categorias"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const etapaResposta = $json.steps.find(\n  etapa => etapa.type === 'model_output'\n);\n\nif (!etapaResposta) {\n  throw new Error('Resposta do Gemini não encontrada.');\n}\n\nconst conteudo = etapaResposta.content.find(\n  item => item.type === 'text'\n);\n\nif (!conteudo) {\n  throw new Error('Texto da classificação não encontrado.');\n}\n\nconst classificacao = JSON.parse(conteudo.text);\n\nconst solicitacao = $('Edit Fields').first().json;\n\nreturn {\n  json: {\n    ...solicitacao,\n    ...classificacao,\n    modelo_ia: $json.model,\n    status: 'Classificada'\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "ceaa2eed-a1f9-4a8f-bd2e-43f5d1ceedc8",
+      "name": "Processar Classificação"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1JEohECtEFEF_BAPf33nRW0EC6BrKm4odWv2cSdTKZts",
+          "mode": "list",
+          "cachedResultName": "SmartDesk - Solicitações",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JEohECtEFEF_BAPf33nRW0EC6BrKm4odWv2cSdTKZts/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Solicitacoes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JEohECtEFEF_BAPf33nRW0EC6BrKm4odWv2cSdTKZts/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_solicitacao": "={{ $json.id_solicitacao }}",
+            "nome": "={{ $json.nome }}",
+            "email": "={{ $json.email }}",
+            "assunto": "={{ $json.assunto }}",
+            "descricao": "={{ $json.descricao }}",
+            "data_recebimento": "={{ $json.data_recebimento }}",
+            "categoria": "={{ $json.categoria }}",
+            "prioridade": "={{ $json.prioridade }}",
+            "equipe_responsavel": "={{ $json.equipe_responsavel }}",
+            "resumo": "={{ $json.resumo }}",
+            "justificativa": "={{ $json.justificativa }}",
+            "status": "={{ $json.status }}",
+            "modelo_ia": "={{ $json.modelo_ia }}",
+            "status_email": "={{ 'Pendente' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "id_solicitacao",
+              "displayName": "id_solicitacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "assunto",
+              "displayName": "assunto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "descricao",
+              "displayName": "descricao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "data_recebimento",
+              "displayName": "data_recebimento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "prioridade",
+              "displayName": "prioridade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "equipe_responsavel",
+              "displayName": "equipe_responsavel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "resumo",
+              "displayName": "resumo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "justificativa",
+              "displayName": "justificativa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "modelo_ia",
+              "displayName": "modelo_ia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status_email",
+              "displayName": "status_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1104,
+        16
+      ],
+      "id": "26801d7c-21c9-4329-8396-983625c01b5a",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zhOm86pj2WEjA3Lv",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Processar Classificação').item.json.email }}",
+        "subject": "=Confirmação de recebimento - {{ $('Processar Classificação').item.json.id_solicitacao }}",
+        "emailType": "text",
+        "message": "=Olá, {{ $('Processar Classificação').item.json.nome }}!\n\nRecebemos sua solicitação com sucesso!\n\n**Protocolo:** {{ $('Processar Classificação').item.json.id_solicitacao }}\n\n**Assunto:** {{ $('Processar Classificação').item.json.assunto }}\n\n**Categoria:** {{ $('Processar Classificação').item.json.categoria }}\n\n**Prioridade:** {{ $('Processar Classificação').item.json.prioridade }}\n\nNossa equipe responsável é: {{ $('Processar Classificação').item.json.equipe_responsavel }}.\n\nSua solicitação foi registrada e será analisada pela equipe responsável.\n\nObrigado por entrar em contato!\n\n**Equipe SmartDesk**",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1296,
+        16
+      ],
+      "id": "f01fcaf5-83ad-4f47-ae46-a951704302af",
+      "name": "Send a message",
+      "webhookId": "a7629b08-f710-499e-a032-df71e865680d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "TRoUrjrleuO1LOGA",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1JEohECtEFEF_BAPf33nRW0EC6BrKm4odWv2cSdTKZts",
+          "mode": "list",
+          "cachedResultName": "SmartDesk - Solicitações",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JEohECtEFEF_BAPf33nRW0EC6BrKm4odWv2cSdTKZts/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Solicitacoes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JEohECtEFEF_BAPf33nRW0EC6BrKm4odWv2cSdTKZts/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_solicitacao": "={{ $('Processar Classificação').item.json.id_solicitacao }}",
+            "status_email": "Aceito pelo Gmail"
+          },
+          "matchingColumns": [
+            "id_solicitacao"
+          ],
+          "schema": [
+            {
+              "id": "id_solicitacao",
+              "displayName": "id_solicitacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "assunto",
+              "displayName": "assunto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "descricao",
+              "displayName": "descricao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "data_recebimento",
+              "displayName": "data_recebimento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "prioridade",
+              "displayName": "prioridade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "equipe_responsavel",
+              "displayName": "equipe_responsavel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "resumo",
+              "displayName": "resumo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "justificativa",
+              "displayName": "justificativa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "modelo_ia",
+              "displayName": "modelo_ia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status_email",
+              "displayName": "status_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1520,
+        -80
+      ],
+      "id": "03fc6de4-c151-4e39-aad7-f7abdb4cabe2",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zhOm86pj2WEjA3Lv",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1JEohECtEFEF_BAPf33nRW0EC6BrKm4odWv2cSdTKZts",
+          "mode": "list",
+          "cachedResultName": "SmartDesk - Solicitações",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JEohECtEFEF_BAPf33nRW0EC6BrKm4odWv2cSdTKZts/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Solicitacoes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JEohECtEFEF_BAPf33nRW0EC6BrKm4odWv2cSdTKZts/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_solicitacao": "={{ $('Processar Classificação').item.json.id_solicitacao }}",
+            "status_email": "Falha no envio"
+          },
+          "matchingColumns": [
+            "id_solicitacao"
+          ],
+          "schema": [
+            {
+              "id": "id_solicitacao",
+              "displayName": "id_solicitacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "assunto",
+              "displayName": "assunto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "descricao",
+              "displayName": "descricao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "data_recebimento",
+              "displayName": "data_recebimento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "categoria",
+              "displayName": "categoria",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "prioridade",
+              "displayName": "prioridade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "equipe_responsavel",
+              "displayName": "equipe_responsavel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "resumo",
+              "displayName": "resumo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "justificativa",
+              "displayName": "justificativa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "modelo_ia",
+              "displayName": "modelo_ia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status_email",
+              "displayName": "status_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1520,
+        128
+      ],
+      "id": "ef562e35-ca4b-4b3c-9324-e57a315e6758",
+      "name": "Update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zhOm86pj2WEjA3Lv",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Processar Classificação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processar Classificação": {
+      "main": [
+        [
+          {
+            "node": "Direcionar por Categorias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Direcionar por Categorias": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "v6sfspblz7lVZutt",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "038e29eb-6501-453a-b3c1-608a6f75c1b6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e8969f4841fca04fba31909bfd4c71ded8ca80b3e0b5b6fdd5446a078d8bc850"
+  },
+  "nodeGroups": [],
+  "id": "bxpg8E5AojJhzPxi",
+  "tags": []
+}

@@ -1,0 +1,212 @@
+{
+  "name": "SmartDesk - Monitoramento de Erros",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "99b7d700-68c8-46c4-abd1-3e1e3633085b",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d33241a0-ebff-4626-8bdd-0d662e8fa6e7",
+              "name": "data_erro",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "c15f836a-ddd5-4a6d-baa2-4c735e385990",
+              "name": "workflow",
+              "value": "={{ $json.workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "e1f80f11-62b3-46d2-8116-616a08ef145f",
+              "name": "execucao_id",
+              "value": "={{ $json.execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "236f9f53-593f-4f16-9101-dfcb87a41667",
+              "name": "no_com_erro",
+              "value": "={{ $json.execution.lastNodeExecuted }}",
+              "type": "string"
+            },
+            {
+              "id": "a44ecd5b-cc2d-4fc8-811d-883aefc22936",
+              "name": "mensagem_erro",
+              "value": "={{ $json.execution.error.message }}",
+              "type": "string"
+            },
+            {
+              "id": "47519fea-c6ec-4265-bcef-c8868267fe64",
+              "name": "url_execucao",
+              "value": "={{ $json.execution.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a38c7ed8-56ae-4135-9a88-52fa64fa7d42",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1JEohECtEFEF_BAPf33nRW0EC6BrKm4odWv2cSdTKZts",
+          "mode": "list",
+          "cachedResultName": "SmartDesk - Solicitações",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JEohECtEFEF_BAPf33nRW0EC6BrKm4odWv2cSdTKZts/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 87256950,
+          "mode": "list",
+          "cachedResultName": "Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1JEohECtEFEF_BAPf33nRW0EC6BrKm4odWv2cSdTKZts/edit#gid=87256950"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "data_erro": "={{ $json.data_erro }}",
+            "workflow": "={{ $json.workflow }}",
+            "execucao_id": "=\t{{ $json.execucao_id }}",
+            "no_com_erro": "={{ $json.no_com_erro }}",
+            "mensagem_erro": "={{ $json.mensagem_erro }}",
+            "url_execucao": "={{ $json.url_execucao }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "data_erro",
+              "displayName": "data_erro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execucao_id",
+              "displayName": "execucao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "no_com_erro",
+              "displayName": "no_com_erro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "mensagem_erro",
+              "displayName": "mensagem_erro",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "url_execucao",
+              "displayName": "url_execucao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "4285f488-19a5-4e6a-b2cd-cdd645b59467",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "zhOm86pj2WEjA3Lv",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "16a88529-7d40-4e73-a24a-b7dc3f112e50",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e8969f4841fca04fba31909bfd4c71ded8ca80b3e0b5b6fdd5446a078d8bc850"
+  },
+  "nodeGroups": [],
+  "id": "v6sfspblz7lVZutt",
+  "tags": []
+}
